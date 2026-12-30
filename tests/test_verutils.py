@@ -81,6 +81,8 @@ def test_version_startswith():
     assert not Version("3.13").startswith(Version("3.13.0"))
     assert not Version("3.13a1").startswith(Version("3.13"))
     assert Version("3.13.0a1").startswith(Version("3.13a1"))
+    assert Version("3.13.0").startswith("3.13")
+    assert not Version("3.13").startswith("3.13.0")
 
 
 def test_version_comparable_tuples():
@@ -128,8 +130,4 @@ def test_version_compare_with_string():
 def test_version_invalid(bad):
     with pytest.raises(ValueError):
         Version(bad)
-
-
-def test_version_startswith_string():
-    assert Version("3.13.0").startswith("3.13")
-    assert not Version("3.13").startswith("3.13.0")
+        

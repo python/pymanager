@@ -26,6 +26,12 @@ def test_version(ver_str):
     assert ver == ver_str
 
 
+@pytest.mark.parametrize("bad", ["", "abc", "3.x"])
+def test_version_invalid(bad):
+    with pytest.raises(ValueError):
+        Version(bad)
+
+
 def test_long_version(assert_log):
     v = "3.1.2.3.4.5.6.7.8.9"
     v2 = ".".join(v.split(".")[:Version.MAX_FIELDS])
@@ -81,6 +87,8 @@ def test_version_startswith():
     assert not Version("3.13").startswith(Version("3.13.0"))
     assert not Version("3.13a1").startswith(Version("3.13"))
     assert Version("3.13.0a1").startswith(Version("3.13a1"))
+    assert Version("3.13.0").startswith("3.13")
+    assert not Version("3.13").startswith("3.13.0")
 
 
 def test_version_comparable_tuples():
@@ -91,3 +99,29 @@ def test_version_comparable_tuples():
 
     version, bound = Version.get_comparable_tuples(Version("3.14.1"), "3.14")
     assert version == bound == ((3, 14), (Version.TEXT_MAP[""], 0))
+
+
+def test_version_repr():
+    assert repr(Version("3.14a1")) == "3.14a1"
+    assert repr(Version("3.1.2")) == "3.1.2"
+
+
+def test_version_hash():
+    assert hash(Version("3.1")) == hash(Version("3.1.0"))
+    assert len({Version("3.1"), Version("3.1.0"), Version("3.2")}) == 2
+
+
+def test_version_equality_other_types():
+    assert Version("3.1") != None
+    assert Version("3.1") != 3
+
+
+def test_version_le_ge():
+    assert Version("3.1") <= Version("3.1")
+    assert Version("3.1") <= Version("3.2")
+    assert not Version("3.2") <= Version("3.1")
+    assert Version("3.1") >= Version("3.1")
+    assert Version("3.2") >= Version("3.1")
+    assert not Version("3.1") >= Version("3.2")
+    assert Version("3.1") <= "3.1"
+    assert Version("3.1") >= "3.1"   

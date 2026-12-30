@@ -123,9 +123,5 @@ def test_version_le_ge():
     assert Version("3.1") >= Version("3.1")
     assert Version("3.2") >= Version("3.1")
     assert not Version("3.1") >= Version("3.2")
-
-
-def test_version_compare_with_string():
     assert Version("3.1") <= "3.1"
-    assert Version("3.1") >= "3.1"
-    
+    assert Version("3.1") >= "3.1"   

@@ -19,7 +19,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
 
@@ -34,14 +34,14 @@ jobs:
       shell: powershell
 
     #- name: Set up Python 3.15
-    #  uses: actions/setup-python@v5
+    #  uses: actions/setup-python@v7
     #  with:
     #    python-version: 3.15-dev
 
     # We move faster than GitHub's Python runtimes, so use NuGet instead
     # One day we can use ourselves to download Python, but not yet...
     - name: Set up NuGet
-      uses: nuget/setup-nuget@b26b823c478ee115be5c9403e62c90b0bf943843 # v3.1.0
+      uses: nuget/setup-nuget@v3.1.0
 
     - name: Set up Python 3.15.3
       run: |
@@ -77,7 +77,7 @@ jobs:
           --cov-report xml
 
     - name: 'Upload coverage'
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@v7.1.1
       with:
         token: ${{ secrets.CODECOV_ORG_TOKEN }}
 
@@ -106,7 +106,7 @@ jobs:
         TEST_MSIX_DIR: ${{ runner.temp }}/test_msix
 
     - name: 'Upload build output'
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: packages
         path: ${{ runner.temp }}/dist
@@ -123,12 +123,12 @@ jobs:
     runs-on: ${{ matrix.runner }}
 
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
 
     - name: 'Download build output'
-      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      uses: actions/download-artifact@v8.0.2
       with:
         name: packages
         path: ${{ runner.temp }}/dist

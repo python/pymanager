@@ -26,6 +26,12 @@ def test_version(ver_str):
     assert ver == ver_str
 
 
+@pytest.mark.parametrize("bad", ["", "abc", "3.x"])
+def test_version_invalid(bad):
+    with pytest.raises(ValueError):
+        Version(bad)
+
+
 def test_long_version(assert_log):
     v = "3.1.2.3.4.5.6.7.8.9"
     v2 = ".".join(v.split(".")[:Version.MAX_FIELDS])
@@ -124,10 +130,4 @@ def test_version_compare_with_string():
     assert Version("3.2") > "3.1"
     assert Version("3.1") <= "3.1"
     assert Version("3.1") >= "3.1"
-
-
-@pytest.mark.parametrize("bad", ["", "abc", "3.x"])
-def test_version_invalid(bad):
-    with pytest.raises(ValueError):
-        Version(bad)
-        
+    

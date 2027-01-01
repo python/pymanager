@@ -1,5 +1,7 @@
 import pytest
 import secrets
+import subprocess
+import sys
 
 from manage import aliasutils as AU
 from manage.exceptions import NoLauncherTemplateError
@@ -270,6 +272,24 @@ def test_parse_entrypoint_line():
         ("name/../../../name=mod:func", (None, None, None)),
     ]:
         assert expect == AU._parse_entrypoint_line(line)
+
+
+@pytest.mark.parametrize("func", ["main", "App.launch", "App.Nested.launch"])
+def test_script_code_runs_entrypoint(tmp_path, func):
+    (tmp_path / "ep_mod.py").write_text("""def main():
+    return 42
+
+class App:
+    launch = staticmethod(main)
+
+    class Nested:
+        launch = staticmethod(main)
+""")
+    script = tmp_path / "ep.exe.__script__.py"
+    script.write_text(AU.AliasInfo(name="ep", mod="ep_mod", func=func).script_code)
+    r = subprocess.run([sys.executable, script], capture_output=True, text=True)
+    assert r.stderr == ""
+    assert r.returncode == 42
 
 
 def test_scan_entrypoints(fake_config, tmp_path):

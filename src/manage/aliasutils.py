@@ -51,7 +51,7 @@ if __name__ == "__main__":
     except IndexError:
         pass
 
-    from {mod} import {func}
+    from {mod} import {import_name}
     sys.exit({func}())
 """
 
@@ -87,7 +87,10 @@ class AliasInfo:
                 LOGGER.warn("Alias %s has an entrypoint with invalid function "
                             "%r.", self.name, self.func)
                 return None
-            return SCRIPT_CODE.format(mod=self.mod, func=self.func)
+            # The function may be an attribute, as in "module:Class.method".
+            import_name = self.func.partition(".")[0]
+            return SCRIPT_CODE.format(mod=self.mod, import_name=import_name,
+                                      func=self.func)
 
 
 def _if_exists(launcher, plat):
